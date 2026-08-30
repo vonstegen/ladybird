@@ -183,6 +183,9 @@ static ErrorOr<void> skip_ui_process_session_history_tests_unless_enabled(Applic
 static ErrorOr<void> skip_aia_tests_on_apple(Application const& app)
 {
 #ifdef AK_OS_MACOS
+    if (app.run_aia_tests)
+        return {};
+
     auto path = LexicalPath::join(app.test_root_path, "Text/input/aia-cert-fetching.html"sv).string();
     if (FileSystem::exists(path))
         s_skipped_tests.append(TRY(real_path_for_test_input(path)));
