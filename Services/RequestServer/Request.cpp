@@ -47,12 +47,10 @@ static CURLcode configure_ssl_context(CURL*, [[maybe_unused]] void* ssl_context,
         SSL_CTX_set_options(static_cast<SSL_CTX*>(ssl_context), SSL_OP_IGNORE_UNEXPECTED_EOF);
 #endif
 
-#ifndef AK_OS_MACOS
     // curl keeps one SSL context callback per handle, and AIA has to run against the same SSL_CTX configured above. So
     // both are applied here. The collector arrives as CURLOPT_SSL_CTX_DATA and is null on handles lacking AIA state.
     if (curl_uses_openssl && aia_collector)
         apply_aia_verification(static_cast<SSL_CTX*>(ssl_context), *static_cast<AIACollector*>(aia_collector));
-#endif
 
     return CURLE_OK;
 }
@@ -1075,11 +1073,9 @@ void Request::handle_fetch_state()
         set_option(CURLOPT_CAINFO, path.characters());
 
     set_option(CURLOPT_SSL_CTX_FUNCTION, configure_ssl_context);
-#ifndef AK_OS_MACOS
     if (!m_aia_collector)
         m_aia_collector = make_ref_counted<AIACollector>();
     set_option(CURLOPT_SSL_CTX_DATA, m_aia_collector.ptr());
-#endif
 
     if (m_content_decoding_disabled) {
         set_option(CURLOPT_ACCEPT_ENCODING, "identity");
